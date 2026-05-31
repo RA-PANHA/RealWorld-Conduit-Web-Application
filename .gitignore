@@ -1,0 +1,32 @@
+# Dependency folders
+**/node_modules/
+node_modules/
+
+# Git backups of templates
+**/.git_backup/
+
+# Build outputs
+frontend/dist/
+dist/
+
+# Local databases
+**/db.sqlite3
+db.sqlite3
+*.sqlite
+*.sqlite3
+
+# Environment files
+.env*.local
+.env
+
+# System / Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+~$*

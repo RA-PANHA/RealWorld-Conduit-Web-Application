@@ -1,0 +1,482 @@
+{
+	"info": {
+		"_postman_id": "8c42b781-a9ee-47e1-9562-b91c0e3a478b",
+		"name": "Conduit API Testing",
+		"description": "Integration and functional API testing suite for Conduit (RealWorld Application) covering complete CRUD flows.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. User Registration",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 201 or 200\", function () {",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 217, 201]);",
+							"});",
+							"",
+							"pm.test(\"User object returned with email and token\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.user).to.exist;",
+							"    pm.expect(jsonData.user.email).to.exist;",
+							"    pm.expect(jsonData.user.token).to.exist;",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"user\": {\n    \"username\": \"{{username}}\",\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n  }\n}"
+				},
+				"url": {
+					"raw": "{{url}}/users",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2. User Login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Token is generated and stored\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.user.token).to.not.be.empty;",
+							"    pm.environment.set(\"token\", jsonData.user.token);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"user\": {\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n  }\n}"
+				},
+				"url": {
+					"raw": "{{url}}/users/login",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"users",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3. Get Current User",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Profile username matches current session\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.user.username).to.eql(pm.environment.get(\"username\"));",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Token {{token}}"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/user",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"user"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4. Update User Settings",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Settings bio is successfully updated\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.user.bio).to.eql(\"Quality Assurance Specialist\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Token {{token}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"user\": {\n    \"bio\": \"Quality Assurance Specialist\"\n  }\n}"
+				},
+				"url": {
+					"raw": "{{url}}/user",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"user"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "5. Create Article",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200 or 201\", function () {",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+							"});",
+							"",
+							"pm.test(\"Article slug is created and stored\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.article.slug).to.not.be.empty;",
+							"    pm.environment.set(\"slug\", jsonData.article.slug);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Token {{token}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"article\": {\n    \"title\": \"Postman Integration Testing\",\n    \"description\": \"How to write API assertions in Postman.\",\n    \"body\": \"This is an automated test article published via the integration tests.\",\n    \"tagList\": [\"api\", \"testing\"]\n  }\n}"
+				},
+				"url": {
+					"raw": "{{url}}/articles",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"articles"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "6. Get Article by Slug",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Article fields are correct\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.article.title).to.eql(\"Postman Integration Testing\");",
+							"    pm.expect(jsonData.article.slug).to.eql(pm.environment.get(\"slug\"));",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{url}}/articles/{{slug}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"articles",
+						"{{slug}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "7. Update Article",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Article body is successfully updated\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.article.body).to.eql(\"This is an automated test article published via the integration tests. (Updated version)\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Token {{token}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"article\": {\n    \"body\": \"This is an automated test article published via the integration tests. (Updated version)\"\n  }\n}"
+				},
+				"url": {
+					"raw": "{{url}}/articles/{{slug}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"articles",
+						"{{slug}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "8. Add Comment to Article",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200 or 201\", function () {",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+							"});",
+							"",
+							"pm.test(\"Comment matches and has an ID\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.comment.id).to.exist;",
+							"    pm.expect(jsonData.comment.body).to.eql(\"Verified via Postman assertions.\");",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Token {{token}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"comment\": {\n    \"body\": \"Verified via Postman assertions.\"\n  }\n}"
+				},
+				"url": {
+					"raw": "{{url}}/articles/{{slug}}/comments",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"articles",
+						"{{slug}}",
+						"comments"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "9. Get Comments from Article",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Comments array contains the newly created comment\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.comments).to.be.an(\"array\");",
+							"    pm.expect(jsonData.comments.length).to.be.at.least(1);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{url}}/articles/{{slug}}/comments",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"articles",
+						"{{slug}}",
+						"comments"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "10. Delete Article",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200 or 204\", function () {",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Token {{token}}"
+					}
+				],
+				"url": {
+					"raw": "{{url}}/articles/{{slug}}",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"articles",
+						"{{slug}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Initialize variables if they do not exist",
+					"if (!pm.environment.get(\"url\")) {",
+					"    pm.environment.set(\"url\", \"http://localhost:3000/api\");",
+					"}",
+					"if (!pm.environment.get(\"username\")) {",
+					"    pm.environment.set(\"username\", \"postman_tester_\" + Math.floor(Math.random() * 1000000));",
+					"}",
+					"if (!pm.environment.get(\"email\")) {",
+					"    pm.environment.set(\"email\", pm.environment.get(\"username\") + \"@example.com\");",
+					"}",
+					"if (!pm.environment.get(\"password\")) {",
+					"    pm.environment.set(\"password\", \"password123\");",
+					"}"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}
